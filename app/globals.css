@@ -1,147 +1,128 @@
 @import 'tailwindcss';
 
-@custom-variant dark (&:is(.dark *));
+/*
+  GuaruToxi v2. Pale "lab glass" paper, deep spruce ink, indicator yellow used only as a highlight fill.
+  The hair strand is the recurring motif: hero lock, timeline thread, logo mark.
+*/
+@theme {
+  --color-paper: #edf0eb;
+  --color-paper-2: #e2e7e1;
+  --color-ink: #14261f;
+  --color-spruce: #24503f;
+  --color-mute: #4c5a53;
+  --color-line: #c5cec7;
+  --color-signal: #f0c33c;
+  --color-signal-soft: #f7e3a3;
 
-:root {
-  /* Premium Organic Palette */
-  --background: oklch(0.98 0.01 240);
-  --foreground: oklch(0.15 0.02 240);
-  
-  --card: oklch(0.98 0.01 240);
-  --card-foreground: oklch(0.15 0.02 240);
-  
-  --popover: oklch(0.98 0.01 240);
-  --popover-foreground: oklch(0.15 0.02 240);
-  
-  --primary: oklch(0.15 0.02 240);
-  --primary-foreground: oklch(0.98 0.01 240);
-  
-  --secondary: oklch(0.95 0.01 240);
-  --secondary-foreground: oklch(0.15 0.02 240);
-  
-  --muted: oklch(0.92 0.01 240);
-  --muted-foreground: oklch(0.45 0.01 240);
-  
-  --accent: oklch(0.95 0.01 240);
-  --accent-foreground: oklch(0.15 0.02 240);
-  
-  --destructive: oklch(0.55 0.22 25);
-  --destructive-foreground: oklch(0.98 0.01 240);
-  
-  --border: oklch(0.90 0.01 240);
-  --input: oklch(0.90 0.01 240);
-  --ring: oklch(0.15 0.02 240);
-  
-  --radius: 0rem;
-}
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-head), ui-sans-serif, system-ui, sans-serif;
 
-.dark {
-  --background: oklch(0.10 0.01 240);
-  --foreground: oklch(0.95 0.01 240);
-  --card: oklch(0.10 0.01 240);
-  --card-foreground: oklch(0.95 0.01 240);
-  --popover: oklch(0.10 0.01 240);
-  --popover-foreground: oklch(0.95 0.01 240);
-  --primary: oklch(0.95 0.01 240);
-  --primary-foreground: oklch(0.10 0.01 240);
-  --secondary: oklch(0.15 0.01 240);
-  --secondary-foreground: oklch(0.95 0.01 240);
-  --muted: oklch(0.20 0.01 240);
-  --muted-foreground: oklch(0.60 0.01 240);
-  --accent: oklch(0.15 0.01 240);
-  --accent-foreground: oklch(0.95 0.01 240);
-  --destructive: oklch(0.45 0.22 25);
-  --destructive-foreground: oklch(0.95 0.01 240);
-  --border: oklch(0.20 0.01 240);
-  --input: oklch(0.20 0.01 240);
-  --ring: oklch(0.85 0.01 240);
-}
-
-@theme inline {
-  /* Added Playfair Display back as serif font */
-  --font-sans: 'Inter', 'Helvetica Neue', 'Arial', sans-serif;
-  --font-serif: 'Playfair Display', 'Georgia', serif;
-  
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
+  html {
+    color: var(--color-ink);
+    background: var(--color-paper);
+    -webkit-text-size-adjust: 100%;
   }
   body {
-    @apply bg-background text-foreground antialiased;
-    font-feature-settings: "ss01", "ss02", "cv01", "cv02";
+    min-height: 100dvh;
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.6;
   }
-  
-  /* Applied serif font to headings for the "calligraphy" style */
-  h1, h2, h3, h4, h5, h6 {
-    @apply font-serif font-medium tracking-tight;
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
   }
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-::-webkit-scrollbar {
-  width: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--muted-foreground);
-  border-radius: 3px;
-  opacity: 0.5;
-}
-
-/* Adicionando animações para elementos */
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
+  p, li, dd { text-wrap: pretty; }
+  ::selection { background: var(--color-signal); color: var(--color-ink); }
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 6px var(--color-signal);
+    border-radius: 2px;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
   }
 }
 
-.animate-fade-in-up {
-  animation: fadeInUp 0.8s ease-out;
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 78rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 3rem);
+  }
+  .prose-clinic p + p { margin-top: 1em; }
+  .prose-clinic h2 {
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
+    margin-top: 2.5rem;
+    margin-bottom: 0.75rem;
+  }
+  .prose-clinic ul { list-style: disc; padding-left: 1.25rem; margin-top: 0.5rem; }
+  .prose-clinic li + li { margin-top: 0.35rem; }
+  .prose-clinic a { text-decoration: underline; text-underline-offset: 3px; }
+
+  /* Primary call to action: WhatsApp. Solid, large, not a pill. */
+  .btn-whats {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 3.5rem;
+    padding: 0.9rem 1.5rem;
+    border-radius: 6px;
+    background: var(--color-spruce);
+    color: #fff;
+    font-weight: 600;
+    font-size: 1.0625rem;
+    line-height: 1.2;
+    transition: background-color 200ms var(--ease-out-soft), transform 200ms var(--ease-out-soft);
+  }
+  .btn-whats:hover { background: var(--color-ink); }
+  .btn-whats:active { transform: translateY(1px); }
+
+  .btn-quiet {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3.5rem;
+    padding: 0.9rem 0.25rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+    text-decoration-color: var(--color-signal);
+    transition: text-decoration-color 200ms;
+  }
+  .btn-quiet:hover { text-decoration-color: var(--color-ink); }
+
+  .mark {
+    background: linear-gradient(transparent 58%, var(--color-signal-soft) 58%);
+  }
 }
 
-/* Imagens escuras que clareiam no hover */
-.image-dark img {
-  @apply brightness-[0.45] md:brightness-[0.55] transition-all duration-500 ease-out;
+/* Scroll-linked exam timeline. --p (0..1) is set by components/exam-timeline.tsx. */
+.timeline { --p: 0; }
+.timeline-step {
+  opacity: clamp(0.38, calc((var(--p) - var(--at)) * 8 + 0.38), 1);
 }
-
-.image-dark:hover img {
-  @apply brightness-100;
+.timeline-step .dot {
+  scale: clamp(0.6, calc((var(--p) - var(--at)) * 6 + 0.6), 1);
+  background: var(--color-paper);
+}
+.timeline-step .dot::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: inherit;
+  background: var(--color-signal);
+  opacity: clamp(0, calc((var(--p) - var(--at)) * 12), 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .timeline { --p: 1 !important; }
 }

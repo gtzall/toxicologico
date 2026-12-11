@@ -1,84 +1,158 @@
 'use client'
 
-import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
+import { useId, useState } from 'react'
+import { ChatIcon } from '@/components/icons'
+import { formatBRL, isPlanId, MAX_INSTALLMENTS, MAX_PEOPLE, plans, quote, quoteMessage, type PlanId } from '@/lib/pricing'
+import { whatsappLink } from '@/lib/site'
 
-const plans = [
-  {
-    name: "CNH Profissional",
-    price: "189,90",
-    detail: "Categorias C, D e E",
-    features: ["Resultado em 48h", "Envio direto ao RENACH", "Coleta indolor"]
-  },
-  {
-    name: "Corporativo",
-    price: "199,90",
-    detail: "Admissional e Periódico",
-    features: ["Gestão de laudos", "Atendimento in-company", "Faturamento mensal"]
-  },
-  {
-    name: "Concursos",
-    price: "249,90",
-    detail: "Certificação Oficial",
-    features: ["Laudo impresso", "Cadeia de custódia", "Validade nacional"]
-  }
-]
+const installmentOptions = Array.from({ length: MAX_INSTALLMENTS - 1 }, (_, i) => i + 2)
 
 export default function PriceCalculator() {
+  const params = useSearchParams()
+  const fromUrl = params.get('exame') ?? ''
+  const [planId, setPlanId] = useState<PlanId>(isPlanId(fromUrl) ? fromUrl : 'cnh')
+  const [people, setPeople] = useState(1)
+  const [installments, setInstallments] = useState(1)
+  const id = useId()
+
+  const q = quote(planId, people, installments)
+  const plan = plans.find((p) => p.id === planId)!
+
+  const legend = 'font-display text-2xl font-semibold'
+  const option =
+    'flex cursor-pointer items-center justify-between gap-4 rounded-[4px] border-2 border-line bg-paper px-5 py-4 transition-colors hover:border-ink/50 has-[:checked]:border-ink has-[:checked]:bg-signal-soft has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink'
+
   return (
-    <section id="precos" className="py-32 bg-background animate-fade-in-up">
-      <div className="container mx-auto px-6 md:px-12">
-        <div className="text-center mb-24">
-          <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-6">Investimento</h2>
-          <p className="text-muted-foreground max-w-md mx-auto">
-            Transparência e facilidade no pagamento para sua tranquilidade.
+    <div className="grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-14">
+      <form className="space-y-10" onSubmit={(e) => e.preventDefault()}>
+        <fieldset>
+          <legend className={legend}>Qual exame você precisa?</legend>
+          <div className="mt-4 space-y-3">
+            {plans.map((p) => (
+              <label key={p.id} className={option}>
+                <input
+                  type="radio"
+                  name={`${id}-plan`}
+                  value={p.id}
+                  checked={planId === p.id}
+                  onChange={() => setPlanId(p.id)}
+                  className="sr-only"
+                />
+                <span>
+                  <span className="block text-lg font-semibold">{p.name}</span>
+                  <span className="block text-mute">{p.detail}</span>
+                </span>
+                <span className="font-display text-xl font-semibold tabular-nums">{formatBRL(p.priceCents)}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend className={legend}>Quantas pessoas?</legend>
+          <p className="mt-1 text-mute">O preço é por pessoa. Útil se você vem com alguém ou faz o exame pela empresa.</p>
+          <div className="mt-4 inline-flex items-stretch overflow-hidden rounded-[4px] border-2 border-ink">
+            <button
+              type="button"
+              onClick={() => setPeople((n) => Math.max(1, n - 1))}
+              disabled={people <= 1}
+              aria-label="Uma pessoa a menos"
+              className="w-14 text-2xl font-semibold hover:bg-paper-2 disabled:opacity-35"
+            >
+              -
+            </button>
+            <label htmlFor={`${id}-people`} className="sr-only">
+              Número de pessoas
+            </label>
+            <input
+              id={`${id}-people`}
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={MAX_PEOPLE}
+              value={people}
+              onChange={(e) => setPeople(quote(planId, Number(e.target.value)).people)}
+              className="w-20 border-x-2 border-ink bg-paper text-center font-display text-2xl font-semibold tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+            />
+            <button
+              type="button"
+              onClick={() => setPeople((n) => Math.min(MAX_PEOPLE, n + 1))}
+              disabled={people >= MAX_PEOPLE}
+              aria-label="Uma pessoa a mais"
+              className="w-14 text-2xl font-semibold hover:bg-paper-2 disabled:opacity-35"
+            >
+              +
+            </button>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend className={legend}>Como vai pagar?</legend>
+          <div className="mt-4 flex flex-wrap gap-3">
+            {[1, ...installmentOptions].map((k) => (
+              <label key={k} className={`${option} min-w-[5.5rem] justify-center py-3`}>
+                <input
+                  type="radio"
+                  name={`${id}-pay`}
+                  value={k}
+                  checked={installments === k}
+                  onChange={() => setInstallments(k)}
+                  className="sr-only"
+                />
+                <span className="font-semibold">{k === 1 ? 'À vista' : `${k}x`}</span>
+              </label>
+            ))}
+          </div>
+          <p className="mt-3 text-mute">Parcelamento em até 6x sem juros: o total é o mesmo à vista ou parcelado.</p>
+        </fieldset>
+      </form>
+
+      <aside aria-labelledby={`${id}-resumo`} className="lg:sticky lg:top-24 lg:self-start">
+        <div className="rounded-[4px] bg-ink p-6 text-paper md:p-8">
+          <h2 id={`${id}-resumo`} className="font-display text-2xl font-semibold">
+            Seu orçamento
+          </h2>
+          <dl className="mt-6 space-y-3 border-b border-dashed border-paper/30 pb-6">
+            <div className="flex justify-between gap-4">
+              <dt>{plan.name}</dt>
+              <dd className="tabular-nums">{formatBRL(q.unitCents)}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt>Pessoas</dt>
+              <dd className="tabular-nums">{q.people}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt>Pagamento</dt>
+              <dd>{q.installments === 1 ? 'À vista' : `${q.installments}x sem juros`}</dd>
+            </div>
+          </dl>
+          <div aria-live="polite" className="pt-6">
+            <p className="text-paper/70">Total</p>
+            <p className="font-display text-[clamp(2.75rem,6vw,4rem)] leading-none font-bold tabular-nums">{formatBRL(q.totalCents)}</p>
+            <p className="mt-3 min-h-[1.6em] text-lg text-signal">
+              {q.installments > 1 && (
+                <>
+                  {q.installments} parcelas de cerca de {formatBRL(q.installmentCents)}
+                </>
+              )}
+            </p>
+          </div>
+          <p className="mt-4 text-sm text-paper/70">Incluso: {plan.includes.join(', ')}.</p>
+          <a
+            href={whatsappLink(quoteMessage(q))}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-whats mt-6 w-full bg-signal text-ink hover:bg-paper"
+          >
+            <ChatIcon className="h-6 w-6" />
+            Enviar orçamento no WhatsApp
+          </a>
+          <p className="mt-3 text-sm text-paper/60">
+            Abre o WhatsApp com este orçamento escrito. Nada é enviado sem você apertar enviar.
           </p>
         </div>
-
-        <div className="grid lg:grid-cols-3 gap-8">
-          {plans.map((plan, index) => (
-            <div 
-              key={index}
-              className={`relative p-8 md:p-12 transition-all duration-500 border flex flex-col justify-between min-h-[500px] group ${
-                index === 1 ? 'bg-foreground text-background border-foreground' : 'bg-background border-border hover:border-foreground'
-              }`}
-            >
-              <div>
-                <h3 className="text-2xl font-bold mb-2 tracking-tight">{plan.name}</h3>
-                <p className={`text-sm mb-12 ${index === 1 ? 'text-white/60' : 'text-muted-foreground'}`}>
-                  {plan.detail}
-                </p>
-                
-                <div className="mb-12">
-                  <span className="text-5xl font-light tracking-tighter">R$ {plan.price}</span>
-                  <span className={`block text-xs mt-3 uppercase tracking-widest ${index === 1 ? 'text-white/40' : 'text-muted-foreground'}`}>
-                    em até 6x sem juros
-                  </span>
-                </div>
-
-                <ul className="space-y-4 mb-12">
-                  {plan.features.map((feature, i) => (
-                    <li key={i} className="flex items-center gap-3 text-sm font-medium">
-                      <span className={`h-px w-4 ${index === 1 ? 'bg-white/40' : 'bg-foreground/40'}`} />
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <Link 
-                href="https://wa.me/5511949379725"
-                className={`w-full py-4 text-center text-xs uppercase tracking-widest transition-all duration-300 border ${
-                  index === 1 
-                    ? 'bg-white text-black hover:bg-white/90 border-white' 
-                    : 'bg-transparent text-foreground border-foreground hover:bg-foreground hover:text-background'
-                }`}
-              >
-                Agendar Agora
-              </Link>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
+      </aside>
+    </div>
   )
 }

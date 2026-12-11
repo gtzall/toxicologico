@@ -1,174 +1,86 @@
 'use client'
 
-import { useState } from 'react'
 import Link from 'next/link'
-import { cn } from '@/lib/utils'
+import { usePathname } from 'next/navigation'
+import { useState } from 'react'
+import { ChatIcon, StrandMark } from '@/components/icons'
+import { defaultWhatsappMessage, nav, whatsappLink } from '@/lib/site'
 
-type TabKey = 'inicio' | 'sobre' | 'servicos' | 'substancias' | 'precos' | 'faq' | 'contato'
-
-interface HeaderProps {
-  activeTab: TabKey
-  onTabChange: (tab: TabKey) => void
-}
-
-export default function Header({ activeTab, onTabChange }: HeaderProps) {
-  const [scrolled] = useState(false)
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-
-  const handleLinkClick = () => {
-    setMobileMenuOpen(false)
-  }
+export default function Header() {
+  const pathname = usePathname()
+  const [open, setOpen] = useState(false)
+  const close = () => setOpen(false)
 
   return (
-    <>
-      <header
-        className={cn(
-          'fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-in-out py-3 px-6 md:px-12 flex items-center justify-between bg-white backdrop-blur-md shadow-md border-b border-border'
-        )}
-      >
-        <Link href="/" className="text-xl md:text-2xl font-serif tracking-tight z-50 relative">
+    <header className="sticky top-0 z-50 border-b border-line bg-paper/95 backdrop-blur-sm">
+      <div className="wrap flex h-16 items-center justify-between gap-6">
+        <Link href="/" onClick={close} className="flex items-center gap-2 font-display text-xl font-bold tracking-tight">
+          <StrandMark className="h-7 w-5 text-spruce" />
           GuaruToxi
         </Link>
 
-        <nav className="hidden md:flex items-center gap-6 text-sm font-medium tracking-wide">
-          <button
-            type="button"
-            onClick={() => onTabChange('inicio')}
-            className={cn(
-              'transition-all duration-200 pb-1 border-b-2 border-transparent hover:opacity-80 hover:-translate-y-0.5',
-              activeTab === 'inicio' && 'opacity-100 border-foreground'
-            )}
-          >
-            Início
-          </button>
-          <button
-            type="button"
-            onClick={() => onTabChange('sobre')}
-            className={cn(
-              'transition-all duration-200 pb-1 border-b-2 border-transparent hover:opacity-80 hover:-translate-y-0.5',
-              activeTab === 'sobre' && 'opacity-100 border-foreground'
-            )}
-          >
-            Sobre
-          </button>
-          <button
-            type="button"
-            onClick={() => onTabChange('servicos')}
-            className={cn(
-              'transition-all duration-200 pb-1 border-b-2 border-transparent hover:opacity-80 hover:-translate-y-0.5',
-              activeTab === 'servicos' && 'opacity-100 border-foreground'
-            )}
-          >
-            Serviços
-          </button>
-          <button
-            type="button"
-            onClick={() => onTabChange('precos')}
-            className={cn(
-              'transition-all duration-200 pb-1 border-b-2 border-transparent hover:opacity-80 hover:-translate-y-0.5',
-              activeTab === 'precos' && 'opacity-100 border-foreground'
-            )}
-          >
-            Preços
-          </button>
-          <button
-            type="button"
-            onClick={() => onTabChange('faq')}
-            className={cn(
-              'transition-all duration-200 pb-1 border-b-2 border-transparent hover:opacity-80 hover:-translate-y-0.5',
-              activeTab === 'faq' && 'opacity-100 border-foreground'
-            )}
-          >
-            FAQ
-          </button>
-          <button
-            type="button"
-            onClick={() => onTabChange('contato')}
-            className={cn(
-              'transition-all duration-200 pb-1 border-b-2 border-transparent hover:opacity-80 hover:-translate-y-0.5',
-              activeTab === 'contato' && 'opacity-100 border-foreground'
-            )}
-          >
-            Contato
-          </button>
+        <nav aria-label="Principal" className="hidden lg:block">
+          <ul className="flex items-center gap-7 text-[0.98rem]">
+            {nav.map((item) => {
+              const active = pathname === item.href
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    aria-current={active ? 'page' : undefined}
+                    className={`py-2 underline-offset-[10px] decoration-2 hover:underline ${active ? 'font-semibold underline decoration-signal' : 'text-mute hover:text-ink'}`}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
         </nav>
 
-        <Link 
-          href="https://wa.me/5511949379725" 
-          className={cn(
-            "hidden md:block text-sm font-medium tracking-wide px-6 py-2 rounded-full transition-all duration-300",
-            scrolled 
-              ? "border border-foreground bg-transparent hover:bg-foreground hover:text-background"
-              : "border border-foreground/40 hover:bg-foreground hover:text-background"
-          )}
-        >
-          Agendar
-        </Link>
-        
-        <button 
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="md:hidden text-sm tracking-wide z-50 relative"
-          aria-label="Menu"
-        >
-          {mobileMenuOpen ? 'Fechar' : 'Menu'}
-        </button>
-      </header>
-
-      {mobileMenuOpen && (
-        <div className="fixed inset-0 z-40 bg-background md:hidden animate-fade-in-up">
-          <nav className="flex flex-col items-center justify-center h-full gap-8 text-lg">
-            <button
-              type="button"
-              onClick={() => { onTabChange('inicio'); handleLinkClick() }}
-              className="hover:opacity-70 transition-opacity"
-            >
-              Início
-            </button>
-            <button
-              type="button"
-              onClick={() => { onTabChange('sobre'); handleLinkClick() }}
-              className="hover:opacity-70 transition-opacity"
-            >
-              Sobre
-            </button>
-            <button
-              type="button"
-              onClick={() => { onTabChange('servicos'); handleLinkClick() }}
-              className="hover:opacity-70 transition-opacity"
-            >
-              Serviços
-            </button>
-            <button
-              type="button"
-              onClick={() => { onTabChange('precos'); handleLinkClick() }}
-              className="hover:opacity-70 transition-opacity"
-            >
-              Preços
-            </button>
-            <button
-              type="button"
-              onClick={() => { onTabChange('faq'); handleLinkClick() }}
-              className="hover:opacity-70 transition-opacity"
-            >
-              FAQ
-            </button>
-            <button
-              type="button"
-              onClick={() => { onTabChange('contato'); handleLinkClick() }}
-              className="hover:opacity-70 transition-opacity"
-            >
-              Contato
-            </button>
-            <Link 
-              href="https://wa.me/5511949379725" 
-              onClick={handleLinkClick}
-              className="border border-foreground px-8 py-3 rounded-full hover:bg-foreground hover:text-background transition-all duration-300 mt-4"
-            >
-              Agendar pelo WhatsApp
-            </Link>
-          </nav>
+        <div className="flex items-center gap-3">
+          <a
+            href={whatsappLink(defaultWhatsappMessage)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden items-center gap-2 rounded-[5px] bg-spruce px-4 py-2.5 text-sm font-semibold text-white hover:bg-ink md:inline-flex"
+          >
+            <ChatIcon className="h-5 w-5" />
+            Chamar no WhatsApp
+          </a>
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-controls="menu-movel"
+            className="rounded-[4px] border border-ink/25 px-3.5 py-2 text-sm font-semibold lg:hidden"
+          >
+            {open ? 'Fechar' : 'Menu'}
+          </button>
         </div>
-      )}
-    </>
+      </div>
+
+      <nav
+        id="menu-movel"
+        aria-label="Menu"
+        hidden={!open}
+        className="border-t border-line bg-paper lg:hidden"
+      >
+        <ul className="wrap flex flex-col py-3">
+          {[{ href: '/', label: 'Início' }, ...nav].map((item) => (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                onClick={close}
+                aria-current={pathname === item.href ? 'page' : undefined}
+                className="flex min-h-12 items-center border-b border-line/70 font-display text-2xl font-semibold aria-[current=page]:text-spruce"
+              >
+                {item.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </header>
   )
 }
