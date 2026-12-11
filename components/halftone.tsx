@@ -80,10 +80,10 @@ function build(shape: HalftoneShape, n: number): Sample {
         const phase = (k * TAU) / 3
         tubeAlong(out, (t) => {
           const y = -1.25 + t * 2.5
-          const a = y * 2.4 + phase
-          const sway = Math.sin(y * 1.3) * 0.18
-          return [Math.cos(a) * 0.16 + sway, y, Math.sin(a) * 0.16]
-        }, 0.075, Math.round(n / 3))
+          const a = y * 2.1 + phase
+          const sway = Math.sin(y * 1.4) * 0.22
+          return [Math.cos(a) * 0.24 + sway, y, Math.sin(a) * 0.24]
+        }, 0.07, Math.round(n / 3))
       }
       break
     case 'tube': {
@@ -103,15 +103,20 @@ function build(shape: HalftoneShape, n: number): Sample {
         const u = Math.random() * TAU, v = Math.random() * TAU
         const R = 0.72, r = 0.2
         const nx = Math.cos(u) * Math.cos(v), ny = Math.sin(v), nz = Math.sin(u) * Math.cos(v)
-        push(out, Math.cos(u) * R + nx * r, ny * r, Math.sin(u) * R + nz * r, nx, ny, nz)
+        // Ring stands upright, facing the viewer like a steering wheel.
+        push(out, Math.cos(u) * R + nx * r, Math.sin(u) * R + nz * r, ny * r, nx, nz, ny)
       }
       break
     case 'card':
       box(out, 1.1, 1.45, 0.14, n)
       break
-    case 'seal':
-      cylinder(out, 0.78, -0.09, 0.09, n, true)
+    case 'seal': {
+      // Disc built flat, then stood upright (swap y and z) so it faces the viewer.
+      const flat: number[] = []
+      cylinder(flat, 0.78, -0.09, 0.09, n, true)
+      for (let i = 0; i < flat.length; i += 6) push(out, flat[i], flat[i + 2], flat[i + 1], flat[i + 3], flat[i + 5], flat[i + 4])
       break
+    }
   }
   return new Float32Array(out)
 }
@@ -138,6 +143,13 @@ export default function Halftone({ shape, cell = 7, samples = 6000, tilt = 0.35,
     if (!ctx) return
 
     const pts = build(shape, samples)
+    // Extents of the shape, so it fills the canvas whatever its aspect ratio.
+    let rxz = 0, ry = 0
+    for (let i = 0; i < pts.length; i += 6) {
+      rxz = Math.max(rxz, Math.hypot(pts[i], pts[i + 2]))
+      ry = Math.max(ry, Math.abs(pts[i + 1]))
+    }
+    const ey = ry * Math.cos(tilt) + rxz * Math.sin(tilt)
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     let w = 0, h = 0, cols = 0, rows = 0
     let zbuf = new Float32Array(0)
@@ -165,7 +177,7 @@ export default function Halftone({ shape, cell = 7, samples = 6000, tilt = 0.35,
       const ay = angle + pointer.x * 0.5
       const ax = tilt + pointer.y * 0.3
       const cy = Math.cos(ay), sy = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax)
-      const scale = Math.min(w, h) * 0.4 * zoom
+      const scale = Math.min(w / (2 * rxz), h / (2 * ey)) * 0.86 * zoom
       const ox = (w - cols * cell) / 2, oy = (h - rows * cell) / 2
       // Light from the upper left, slightly in front.
       const lx = -0.45, ly = 0.6, lz = 0.66

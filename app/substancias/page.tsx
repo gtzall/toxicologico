@@ -18,7 +18,7 @@ const examples: Record<string, string> = {
   Anfetaminas: 'Conhecidas como rebites.',
   Metanfetaminas: 'Rebites, speed e ice.',
   'Ecstasy (MDMA)': 'MDMA e MDA.',
-  Mazindol: 'Também faz parte do painel analisado.',
+  Mazindol: 'Inibidor de apetite. Também faz parte da lista analisada.',
 }
 
 export default function SubstanciasPage() {

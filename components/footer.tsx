@@ -65,9 +65,11 @@ export default function Footer() {
 
       {/* Giant wordmark; the strand runs through it as the one living detail. */}
       <div className="relative select-none" aria-hidden="true">
-        <svg viewBox="0 0 1200 60" preserveAspectRatio="none" className="footer-strand absolute inset-x-0 top-[38%] h-10 w-full text-signal">
-          <path d="M0 30 C 150 0, 250 60, 400 30 S 650 0, 800 30 S 1050 60, 1200 30" fill="none" stroke="currentColor" strokeWidth="3" />
-        </svg>
+        <div className="absolute inset-x-0 top-[38%] h-10 overflow-hidden">
+          <svg viewBox="0 0 2400 60" preserveAspectRatio="none" className="footer-strand h-full w-[200%] text-signal">
+            <path d="M0 30 C 150 0, 250 60, 400 30 S 650 0, 800 30 S 1050 60, 1200 30 S 1450 0, 1600 30 S 1850 60, 2000 30 S 2250 0, 2400 30" fill="none" stroke="currentColor" strokeWidth="3" vectorEffect="non-scaling-stroke" />
+          </svg>
+        </div>
         <p className="wrap font-display text-[clamp(4.5rem,19vw,17rem)] leading-[0.8] font-bold tracking-[-0.05em] text-paper/95">
           GuaruToxi
         </p>

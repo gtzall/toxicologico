@@ -52,7 +52,7 @@ export default function PriceCalculator() {
         <fieldset>
           <legend className={legend}>Quantas pessoas?</legend>
           <p className="mt-1 text-mute">O preço é por pessoa. Útil se você vem com alguém ou faz o exame pela empresa.</p>
-          <div className="mt-4 inline-flex items-stretch overflow-hidden rounded-[4px] border-2 border-ink">
+          <div className="mt-4 inline-flex h-14 items-stretch overflow-hidden rounded-[4px] border-2 border-ink">
             <button
               type="button"
               onClick={() => setPeople((n) => Math.max(1, n - 1))}
@@ -116,11 +116,11 @@ export default function PriceCalculator() {
           <dl className="mt-6 space-y-3 border-b border-dashed border-paper/30 pb-6">
             <div className="flex justify-between gap-4">
               <dt>{plan.name}</dt>
-              <dd className="tabular-nums">{formatBRL(q.unitCents)}</dd>
+              <dd className="font-display tabular-nums">{formatBRL(q.unitCents)}</dd>
             </div>
             <div className="flex justify-between gap-4">
               <dt>Pessoas</dt>
-              <dd className="tabular-nums">{q.people}</dd>
+              <dd className="font-display tabular-nums">{q.people}</dd>
             </div>
             <div className="flex justify-between gap-4">
               <dt>Pagamento</dt>

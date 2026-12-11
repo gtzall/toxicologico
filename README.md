@@ -1,19 +1,22 @@
 # GuaruToxi
 
-Site de uma empresa de exames toxicológicos em Guarulhos, SP: serviços, substâncias analisadas, como funciona o exame, calculadora de preço, depoimentos, perguntas frequentes e mapa.
+Site da GuaruToxi, clínica de exame toxicológico em Cumbica, Guarulhos (SP): serviços, substâncias analisadas, calculadora de preços, dúvidas frequentes, contato, privacidade e termos.
 
 Site: https://toxicologico.vercel.app
 
 ## Stack
 
-- Next.js, React e TypeScript
-- Tailwind CSS e componentes Radix
-- React Hook Form com Zod no formulário de contato
-- Vercel Analytics
+- Next.js 16 (App Router, páginas estáticas) e React 19
+- Tailwind CSS 4
+- Vercel Web Analytics (sem cookies)
+- Testes com `node:test` (sem dependências extras)
 
 ## Rodando localmente
 
 ```bash
 npm install
 npm run dev
+npm run verify   # typecheck, lint, testes e build
 ```
+
+Os dados reais da clínica (endereço, telefone, e-mail, dúvidas) ficam em `lib/site.ts`; os preços, em `lib/pricing.ts`.

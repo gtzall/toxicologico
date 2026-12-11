@@ -55,16 +55,21 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="relative order-first -mx-4 md:order-none md:mx-0">
+        <div className="relative">
           <Halftone
             shape="strand"
             interactive
             cell={6}
             samples={9000}
             tilt={0.15}
-            zoom={1.05}
-            className="block aspect-[4/3] w-full text-spruce md:aspect-[3/5]"
+            zoom={0.92}
+            className="block h-72 w-full text-spruce md:h-[min(44rem,calc(100dvh-7rem))]"
           />
+          {/* Measuring bracket: the real minimum hair length for the sample. */}
+          <div aria-hidden="true" className="absolute top-[18%] bottom-[18%] left-0 hidden items-center gap-3 md:flex">
+            <span className="h-full w-3 border-y-2 border-l-2 border-ink" />
+            <span className="max-w-[7rem] text-sm leading-tight text-mute">mínimo de 3 cm de cabelo, ou pelos do corpo</span>
+          </div>
         </div>
       </section>
 

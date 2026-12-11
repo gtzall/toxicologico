@@ -126,3 +126,11 @@
 @media (prefers-reduced-motion: reduce) {
   .timeline { --p: 1 !important; }
 }
+
+/* Footer strand drifts slowly behind the wordmark. Pattern repeats every 1200 units, so -50% loops seamlessly. */
+@media (prefers-reduced-motion: no-preference) {
+  .footer-strand { animation: strand-drift 40s linear infinite; }
+}
+@keyframes strand-drift {
+  to { transform: translateX(-50%); }
+}
